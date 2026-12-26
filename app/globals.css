@@ -35,3 +35,29 @@ body {
   margin: 0;
   padding: 0;
 }
+
+/* Keep form controls readable regardless of the user's color-scheme. */
+label {
+  color: #111827;
+}
+
+input,
+select,
+textarea {
+  color: #111827;
+  background-color: #ffffff;
+  caret-color: #111827;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #6b7280;
+  opacity: 1;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
