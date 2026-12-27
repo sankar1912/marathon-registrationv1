@@ -1,5 +1,10 @@
 
 import { sql } from "@/lib/db";
+import {
+  isValidMobile,
+  isValidTshirtSize,
+  normaliseTshirtSize,
+} from "@/lib/validation";
 import { randomUUID } from "crypto";
 
 type Student = {
@@ -114,9 +119,7 @@ export async function POST(request: Request) {
       const age = Number(student.age);
       const gender = String(student.gender || "").trim();
       const mobile = String(student.mobile || "").trim();
-      const tshirtSize = String(student.tshirt_size || "")
-        .trim()
-        .toUpperCase();
+      const tshirtSize = normaliseTshirtSize(student.tshirt_size);
 
       if (!name || name.length > 150) {
         errors.push({ row: i + 2, message: "Invalid student name." });
@@ -136,13 +139,16 @@ export async function POST(request: Request) {
         continue;
       }
 
-      if (!/^[6-9][0-9]{9}$/.test(mobile)) {
+      if (!isValidMobile(mobile)) {
         errors.push({ row: i + 2, message: "Invalid mobile number." });
         continue;
       }
 
-      if (!["M", "L", "XL", "XXL"].includes(tshirtSize)) {
-        errors.push({ row: i + 2, message: "Invalid T-shirt size." });
+      if (!isValidTshirtSize(tshirtSize)) {
+        errors.push({
+          row: i + 2,
+          message: "Invalid T-shirt size. Use 36, 38, 40, 42 or 44.",
+        });
         continue;
       }
 

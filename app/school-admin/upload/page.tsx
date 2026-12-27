@@ -4,6 +4,11 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import * as XLSX from "xlsx";
+import {
+  isValidMobile,
+  isValidTshirtSize,
+  normaliseTshirtSize,
+} from "@/lib/validation";
 
 type School = {
   school_id: number;
@@ -166,7 +171,7 @@ export default function SchoolUploadPage() {
         age: Number(row["Age"]),
         gender: String(row["Gender"]).trim(),
         mobile: String(row["Mobile Number"]).trim().replace(/\.0$/, ""),
-        tshirt_size: String(row["T-Shirt Size"]).trim().toUpperCase()
+        tshirt_size: normaliseTshirtSize(row["T-Shirt Size"])
       }));
 
       setStudents(parsed);
@@ -227,12 +232,14 @@ export default function SchoolUploadPage() {
         errors.push(`Row ${row}: Gender must be ${expectedGender}.`);
       }
 
-      if (!/^[6-9][0-9]{9}$/.test(student.mobile)) {
+      if (!isValidMobile(student.mobile)) {
         errors.push(`Row ${row}: Invalid 10-digit mobile number.`);
       }
 
-      if (!["M", "L", "XL", "XXL"].includes(student.tshirt_size)) {
-        errors.push(`Row ${row}: Invalid T-shirt size.`);
+      if (!isValidTshirtSize(student.tshirt_size)) {
+        errors.push(
+          `Row ${row}: Invalid T-shirt size. Use 36, 38, 40, 42 or 44.`
+        );
       }
     });
 

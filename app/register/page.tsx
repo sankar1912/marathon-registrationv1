@@ -2,6 +2,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  MARATHON_FEE_RUPEES,
+  PAYMENT_PROCESSING_FEE_RUPEES,
+} from "@/lib/payment-fee";
 
 type RaceCategory = {
   category_id: number;
@@ -138,9 +142,15 @@ export default function RegisterPage() {
                   </p>
 
                   <p className="mt-2 font-semibold text-gray-700">
-                    Registration Fee: ₹
+                    Total payable: ₹
                     {(category.fee_paise / 100).toFixed(0)}
                   </p>
+                  {category.fee_paise > 0 && (
+                    <p className="mt-1 text-sm text-gray-500">
+                      ₹{MARATHON_FEE_RUPEES} marathon fee + ₹
+                      {PAYMENT_PROCESSING_FEE_RUPEES} processing fee
+                    </p>
+                  )}
 
                   <a
                     href={`/signup?category=${category.category_id}`}

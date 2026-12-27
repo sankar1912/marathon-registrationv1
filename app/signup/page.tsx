@@ -3,6 +3,12 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { isValidAdultAge, isValidMobile } from "@/lib/validation";
+import {
+  MARATHON_FEE_RUPEES,
+  MARATHON_TOTAL_FEE_RUPEES,
+  PAYMENT_PROCESSING_FEE_RUPEES,
+} from "@/lib/payment-fee";
 
 type RaceCategory = {
   category_id: number;
@@ -253,7 +259,7 @@ function SignupForm() {
       return;
     }
 
-    if (!/^[6-9]\d{9}$/.test(form.mobile)) {
+    if (!isValidMobile(form.mobile)) {
       setError("Enter a valid 10-digit Indian mobile number.");
       return;
     }
@@ -264,9 +270,7 @@ function SignupForm() {
     }
 
     if (
-      !Number.isInteger(Number(form.age)) ||
-      Number(form.age) < 18 ||
-      Number(form.age) > 100
+      !isValidAdultAge(form.age)
     ) {
       setError("Age must be between 18 and 100.");
       return;
@@ -453,6 +457,14 @@ function SignupForm() {
                 <p className="text-4xl font-extrabold text-green-800">
                   {chestNumber}
                 </p>
+                <a
+                  href="https://chat.whatsapp.com/Jrfh7tM6koT2guNMGNXi6o?s=sh&p=a&iam=2"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-5 inline-flex rounded-xl bg-green-600 px-5 py-3 font-bold text-white hover:bg-green-700"
+                >
+                  Join the WhatsApp group for recent updates
+                </a>
               </div>
             ) : (
               <>
@@ -466,8 +478,9 @@ function SignupForm() {
                       Razorpay that you used during signup.
                     </li>
                     <li>
-                      Pay exactly the registration fee shown below: ₹
-                      {(category.fee_paise / 100).toFixed(0)}.
+                      Pay exactly ₹{MARATHON_TOTAL_FEE_RUPEES}: ₹
+                      {MARATHON_FEE_RUPEES} marathon fee + ₹
+                      {PAYMENT_PROCESSING_FEE_RUPEES} payment processing fee.
                     </li>
                     <li>
                       Different contact details or payment amounts cannot be
@@ -569,6 +582,10 @@ function SignupForm() {
                   required
                   maxLength={10}
                   pattern="[6-9][0-9]{9}"
+                  onInvalid={(event) => {
+                    event.preventDefault();
+                    setError("Enter a valid 10-digit Indian mobile number.");
+                  }}
                   placeholder="10-digit mobile number"
                   className="w-full rounded-xl border px-4 py-3 outline-none focus:border-blue-600"
                 />
@@ -604,6 +621,10 @@ function SignupForm() {
                   onChange={handleChange}
                   required
                   min="18"
+                  onInvalid={(event) => {
+                    event.preventDefault();
+                    setError("Age must be between 18 and 100.");
+                  }}
                   max="100"
                   placeholder="Enter your age"
                   className="w-full rounded-xl border px-4 py-3 outline-none focus:border-blue-600"
@@ -691,9 +712,20 @@ function SignupForm() {
 
             <div className="mt-8 rounded-xl bg-orange-50 p-5">
               <p className="font-bold text-gray-900">
-                Registration Fee: ₹
+                Total payable: ₹
                 {(category.fee_paise / 100).toFixed(0)}
               </p>
+
+              {category.fee_paise > 0 && (
+                <>
+                  <p className="mt-1 text-sm text-gray-600">
+                    Marathon fee: ₹{MARATHON_FEE_RUPEES}
+                  </p>
+                  <p className="text-sm text-gray-600">
+                    Payment processing fee: ₹{PAYMENT_PROCESSING_FEE_RUPEES}
+                  </p>
+                </>
+              )}
 
               <p className="mt-1 text-sm text-gray-600">
                 Your account will be created first.

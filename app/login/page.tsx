@@ -2,6 +2,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import {
+  MARATHON_FEE_RUPEES,
+  PAYMENT_PROCESSING_FEE_RUPEES,
+} from "@/lib/payment-fee";
 
 type Participant = {
   participantId: string;
@@ -131,11 +135,11 @@ export default function LoginPage() {
           setParticipant((previous) =>
             previous
               ? {
-                  ...previous,
-                  paymentStatus: "PAID",
-                  registrationStatus: "CONFIRMED",
-                  chestNumber: data.chestNumber || null,
-                }
+                ...previous,
+                paymentStatus: "PAID",
+                registrationStatus: "CONFIRMED",
+                chestNumber: data.chestNumber || null,
+              }
               : null
           );
           setMessage("Payment successful! Your registration is confirmed.");
@@ -372,11 +376,10 @@ export default function LoginPage() {
                   Payment Status
                 </p>
                 <p
-                  className={`font-bold ${
-                    isPaid
-                      ? "text-green-700"
-                      : "text-orange-700"
-                  }`}
+                  className={`font-bold ${isPaid
+                    ? "text-green-700"
+                    : "text-orange-700"
+                    }`}
                 >
                   {participant.paymentStatus}
                 </p>
@@ -412,8 +415,14 @@ export default function LoginPage() {
                 </p>
 
                 <p className="mt-5 text-2xl font-extrabold text-orange-700">
-                  Registration Fee: ₹{feeRupees.toFixed(0)}
+                  Total payable: ₹{feeRupees.toFixed(0)}
                 </p>
+                {feeRupees > 0 && (
+                  <p className="mt-1 text-sm text-gray-600">
+                    ₹{MARATHON_FEE_RUPEES} marathon fee + ₹
+                    {PAYMENT_PROCESSING_FEE_RUPEES} processing fee
+                  </p>
+                )}
 
                 {error && (
                   <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
@@ -468,16 +477,14 @@ export default function LoginPage() {
                   BRING YOUR AADHAAR CARD ON THE DAY OF THE MARATHON.
                 </p>
 
-                {whatsappGroupLink && (
-                  <a
-                    href={whatsappGroupLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-6 block rounded-xl bg-green-600 px-5 py-4 font-bold text-white hover:bg-green-700"
-                  >
-                    Join Marathon WhatsApp Group
-                  </a>
-                )}
+                <a
+                  href="https://chat.whatsapp.com/Jrfh7tM6koT2guNMGNXi6o?s=sh&p=a&iam=2"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-5 inline-flex rounded-xl bg-green-600 px-5 py-3 font-bold text-white hover:bg-green-700"
+                >
+                  Join the WhatsApp group for recent updates
+                </a>
 
               </div>
 

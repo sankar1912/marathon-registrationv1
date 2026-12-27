@@ -104,8 +104,9 @@ CREATE INDEX IF NOT EXISTS payments_participant_idx ON payments(participant_id, 
 
 INSERT INTO race_categories (category_id, category_name, distance_km, fee_paise, chest_prefix)
 VALUES
-  (1, 'Men', 10, 5000, 'M'),
-  (2, 'Women', 10, 5000, 'W'),
+  -- Production total: ₹50 marathon fee + ₹2 payment processing fee = ₹52.
+  (1, 'Men', 10, 5200, 'M'),
+  (2, 'Women', 10, 5200, 'W'),
   (3, 'School Boys', 8, 0, 'SB'),
   (4, 'School Girls', 5, 0, 'SG')
 ON CONFLICT (category_id) DO UPDATE SET

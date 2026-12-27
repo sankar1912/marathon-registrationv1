@@ -1,5 +1,11 @@
 
 import { sql } from "@/lib/db";
+import {
+  isValidAdultAge,
+  isValidMobile,
+  isValidTshirtSize,
+  normaliseTshirtSize,
+} from "@/lib/validation";
 import bcrypt from "bcryptjs";
 import { randomUUID } from "crypto";
 
@@ -46,7 +52,7 @@ export async function POST(request: Request) {
     const participantMobile = String(mobile).trim();
     const participantAge = Number(age);
     const selectedCategoryId = Number(categoryId);
-    const selectedTshirtSize = String(tshirtSize).trim();
+    const selectedTshirtSize = normaliseTshirtSize(tshirtSize);
     const participantPassword = String(password);
 
     // 3. Validate name
@@ -84,7 +90,7 @@ export async function POST(request: Request) {
     }
 
     // 6. Validate mobile number
-    if (!/^[6-9][0-9]{9}$/.test(participantMobile)) {
+    if (!isValidMobile(participantMobile)) {
       return Response.json(
         {
           success: false,
@@ -96,9 +102,7 @@ export async function POST(request: Request) {
 
     // 7. Validate age
     if (
-      !Number.isInteger(participantAge) ||
-      participantAge < 18 ||
-      participantAge > 100
+      !isValidAdultAge(participantAge)
     ) {
       return Response.json(
         {
@@ -110,13 +114,12 @@ export async function POST(request: Request) {
     }
 
     // 8. Validate T-shirt size
-    const validTshirtSizes = ["36", "38", "40", "42", "44"];
-
-    if (!validTshirtSizes.includes(selectedTshirtSize)) {
+    if (!isValidTshirtSize(selectedTshirtSize)) {
       return Response.json(
         {
           success: false,
-          message: "Select a valid T-shirt size (36, 38, 40, 42 or 44).",
+          message:
+            "Select a valid T-shirt size (36, 38, 40, 42 or 44).",
         },
         { status: 400 }
       );

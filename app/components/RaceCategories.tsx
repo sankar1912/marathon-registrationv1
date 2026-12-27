@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  MARATHON_FEE_RUPEES,
+  PAYMENT_PROCESSING_FEE_RUPEES,
+} from "@/lib/payment-fee";
 
 type RaceCategory = {
   category_id: number;
@@ -65,8 +69,13 @@ export default function RaceCategories() {
           </p>
 
           <p className="mt-1 text-sm text-gray-500">
-            Registration Fee
+            Total payable
           </p>
+          {category.fee_paise > 0 && (
+            <p className="mt-1 text-xs text-gray-500">
+              ₹{MARATHON_FEE_RUPEES} + ₹{PAYMENT_PROCESSING_FEE_RUPEES} fee
+            </p>
+          )}
         </div>
       ))}
     </div>
